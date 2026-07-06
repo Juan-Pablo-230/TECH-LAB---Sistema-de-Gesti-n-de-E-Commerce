@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECH LAB - Sistema de Gestión</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <i class="fas fa-flask"></i> TECH<span>LAB</span>
+        </div>
+        <div class="nav">
+            <button class="active" onclick="mostrarSeccion('productos')">
+                <i class="fas fa-box"></i> Productos
+            </button>
+            <button onclick="mostrarSeccion('carrito')">
+                <i class="fas fa-shopping-cart"></i> Carrito
+            </button>
+            <button onclick="mostrarSeccion('pedidos')">
+                <i class="fas fa-clipboard-list"></i> Pedidos
+            </button>
+            <button onclick="mostrarSeccion('admin')">
+                <i class="fas fa-cog"></i> Admin
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Notificaciones -->
+        <div id="notificacion" class="notificacion"></div>
+
+        <!-- SECCIÓN PRODUCTOS -->
+        <div id="seccion-productos" class="seccion active">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+                <h2><i class="fas fa-box"></i> Productos</h2>
+                <button class="btn btn-primary" onclick="mostrarModalProducto()">
+                    <i class="fas fa-plus"></i> Agregar
+                </button>
+            </div>
+            <input type="text" id="buscarProducto" placeholder="🔍 Buscar producto..." 
+                   style="width:100%; padding:10px 16px; border:2px solid #ddd; border-radius:8px; margin-bottom:15px;"
+                   onkeyup="buscarProductos()">
+            <div id="listaProductos" class="productos-grid"></div>
+        </div>
+
+        <!-- SECCIÓN CARRITO -->
+        <div id="seccion-carrito" class="seccion">
+            <h2><i class="fas fa-shopping-cart"></i> Carrito</h2>
+            <div id="contenidoCarrito" style="background:white; padding:20px; border-radius:10px; margin-top:15px;"></div>
+            <div id="carritoAcciones" style="display:none; margin-top:15px; text-align:right;">
+                <button class="btn btn-success" onclick="realizarPedido()">
+                    <i class="fas fa-check"></i> Realizar Pedido
+                </button>
+            </div>
+        </div>
+
+        <!-- SECCIÓN PEDIDOS -->
+        <div id="seccion-pedidos" class="seccion">
+            <h2><i class="fas fa-clipboard-list"></i> Pedidos</h2>
+            <div id="listaPedidos" style="margin-top:15px;"></div>
+        </div>
+
+        <!-- SECCIÓN ADMIN -->
+        <div id="seccion-admin" class="seccion">
+            <h2><i class="fas fa-cog"></i> Administración</h2>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:15px; margin-top:20px;">
+                <button class="btn btn-primary" onclick="verStockBajo()">
+                    <i class="fas fa-exclamation-triangle"></i> Stock Bajo
+                </button>
+                <button class="btn btn-success" onclick="verEstadisticas()">
+                    <i class="fas fa-chart-bar"></i> Estadísticas
+                </button>
+            </div>
+            <div id="adminResultados" style="background:white; padding:20px; border-radius:10px; margin-top:15px;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PRODUCTO -->
+    <div id="modalProducto" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+          background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+        <div style="background:white; max-width:500px; width:95%; border-radius:12px; max-height:90vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; padding:20px 25px; border-bottom:1px solid #eee;">
+                <h3 id="modalTitulo">Agregar Producto</h3>
+                <span onclick="cerrarModal()" style="font-size:2rem; cursor:pointer;">&times;</span>
+            </div>
+            <form id="formProducto" style="padding:25px;">
+                <input type="hidden" id="productoId" value="0">
+                <div style="margin-bottom:15px;">
+                    <label style="display:block; font-weight:500; margin-bottom:5px;">Nombre *</label>
+                    <input type="text" id="prodNombre" required style="width:100%; padding:8px 12px; border:2px solid #ddd; border-radius:6px;">
+                </div>
+                <div style="margin-bottom:15px;">
+                    <label style="display:block; font-weight:500; margin-bottom:5px;">Descripción</label>
+                    <textarea id="prodDescripcion" rows="2" style="width:100%; padding:8px 12px; border:2px solid #ddd; border-radius:6px;"></textarea>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:15px;">
+                    <div>
+                        <label style="display:block; font-weight:500; margin-bottom:5px;">Precio *</label>
+                        <input type="number" id="prodPrecio" step="0.01" required style="width:100%; padding:8px 12px; border:2px solid #ddd; border-radius:6px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-weight:500; margin-bottom:5px;">Stock *</label>
+                        <input type="number" id="prodStock" required style="width:100%; padding:8px 12px; border:2px solid #ddd; border-radius:6px;">
+                    </div>
+                </div>
+                <div style="margin-bottom:15px;">
+                    <label style="display:block; font-weight:500; margin-bottom:5px;">URL Imagen</label>
+                    <input type="text" id="prodImagen" style="width:100%; padding:8px 12px; border:2px solid #ddd; border-radius:6px;">
+                </div>
+                <div style="margin-bottom:15px;">
+                    <label style="display:block; font-weight:500; margin-bottom:5px;">Categoría</label>
+                    <select id="prodCategoria" style="width:100%; padding:8px 12px; border:2px solid #ddd; border-radius:6px;">
+                        <option value="">Sin categoría</option>
+                    </select>
+                </div>
+                <div style="display:flex; gap:10px; justify-content:flex-end; padding-top:15px; border-top:1px solid #eee;">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
